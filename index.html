@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Life Leveling">
+<meta name="theme-color" content="#0e1116">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Life Leveling</title>
+<style>
+:root{
+  --bg:#0e1116; --card:#171b22; --card2:#1f2530; --line:#2a313d;
+  --text:#e8ecf1; --muted:#8a94a3; --accent:#22c55e; --accent-d:#16a34a;
+  --warn:#f59e0b; --danger:#ef4444; --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 90px)}
+header{position:sticky;top:0;z-index:5;background:rgba(14,17,22,.92);backdrop-filter:blur(10px);
+  display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+header h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{background:none;border:0;color:var(--text);font-size:22px;padding:6px 8px;border-radius:10px}
+.iconbtn:active{background:var(--card2)}
+main{padding:12px 16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);
+  padding:8px 14px;border-radius:999px;font-size:14px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#06210f;font-weight:600}
+.search{width:100%;margin-bottom:8px}
+.list{display:flex;flex-direction:column;gap:10px}
+.ex{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:10px;text-align:left;color:inherit;width:100%;font:inherit}
+.ex:active{background:var(--card2)}
+.thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--card2);flex:none;
+  display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:26px}
+.ex .t{flex:1;min-width:0}
+.ex .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex .s{font-size:13px;color:var(--muted);margin-top:2px}
+.ex .l{font-size:13px;color:var(--accent);margin-top:2px}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--muted);margin-right:4px}
+.fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:6;
+  background:var(--accent);color:#06210f;border:0;border-radius:999px;padding:16px 22px;
+  font-size:17px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.empty{text-align:center;color:var(--muted);padding:48px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:15px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.hero{width:100%;max-height:320px;object-fit:cover;border-radius:var(--r);display:block;margin-bottom:12px;background:var(--card2)}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:12px;font:inherit;font-size:16px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font:inherit;font-weight:700;font-size:17px;margin-top:12px}
+.btn.primary{background:var(--accent);color:#06210f}
+.btn.ghost{background:var(--card2);color:var(--text)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--line)}
+.btn:active{opacity:.8}
+.set{display:grid;grid-template-columns:28px 1fr 1fr 36px;gap:8px;align-items:center;margin-bottom:8px}
+.set .no{color:var(--muted);text-align:center;font-weight:600}
+.stepper{display:flex;align-items:stretch;background:var(--card2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stepper button{background:none;border:0;color:var(--text);width:38px;font-size:20px}
+.stepper button:active{background:var(--line)}
+.stepper input{border:0;border-radius:0;text-align:center;padding:12px 0;background:transparent;min-width:0}
+.stepper input:focus{outline:none}
+.unit{font-size:11px;color:var(--muted);text-align:center;margin-top:-4px;margin-bottom:2px}
+.del{background:none;border:0;color:var(--muted);font-size:20px}
+.hint{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);color:#bbf7d0;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.last{font-size:14px;color:var(--muted)}
+.last b{color:var(--text)}
+.hist{border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.hist:first-of-type{border-top:0}
+.hist .d{font-size:13px;color:var(--muted)}
+.hist .v{font-size:15px}
+svg.chart{width:100%;height:140px;display:block}
+.photo-pick{display:flex;gap:12px;align-items:center}
+.photo-pick .thumb{width:84px;height:84px}
+.muted{color:var(--muted);font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);
+  background:#e8ecf1;color:#0e1116;padding:10px 16px;border-radius:999px;font-weight:600;z-index:20;
+  opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <button class="iconbtn hidden" id="backBtn" aria-label="Zurück">‹</button>
+  <h1 id="title">Life Leveling</h1>
+  <button class="iconbtn" id="settingsBtn" aria-label="Einstellungen">⚙︎</button>
+</header>
+<main id="app"></main>
+<button class="fab" id="fab">+ Übung</button>
+<div class="toast" id="toast"></div>
+<input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="importInput" accept="application/json,.json" class="hidden">
+
+<script>
+'use strict';
+const APP_VERSION = '0.1.0';
+const MUSCLES = ['Brust','Rücken','Schultern','Bizeps','Trizeps','Beine','Beinbeuger','Po','Waden','Bauch','Ganzkörper','Cardio'];
+
+/* ---------- Speicher (IndexedDB, lokal auf dem Handy) ---------- */
+let db;
+function openDB(){
+  return new Promise((res,rej)=>{
+    const r = indexedDB.open('lifeleveling',1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if(!d.objectStoreNames.contains('exercises')) d.createObjectStore('exercises',{keyPath:'id'});
+      if(!d.objectStoreNames.contains('logs')) d.createObjectStore('logs',{keyPath:'id'});
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+function store(name, mode, fn){
+  return new Promise((res,rej)=>{
+    const t = db.transaction(name, mode); const s = t.objectStore(name);
+    const out = fn(s);
+    t.oncomplete = () => res(out && out.result !== undefined ? out.result : out);
+    t.onerror = () => rej(t.error);
+  });
+}
+const put = (n,v) => store(n,'readwrite',s=>s.put(v));
+const del = (n,id) => store(n,'readwrite',s=>s.delete(id));
+const all = n => store(n,'readonly',s=>s.getAll());
+
+let exercises = [], logs = [];
+const urls = new Map();
+function photoURL(ex){
+  if(!ex.photo) return null;
+  if(!urls.has(ex.id)) urls.set(ex.id, URL.createObjectURL(ex.photo));
+  return urls.get(ex.id);
+}
+function dropURL(id){ if(urls.has(id)){ URL.revokeObjectURL(urls.get(id)); urls.delete(id);} }
+
+/* ---------- Helfer ---------- */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { const n = parseFloat(String(v).replace(',','.')); return isFinite(n) ? n : 0; };
+const fmt = n => (Math.round(n*100)/100).toLocaleString('de-DE');
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),1800); }
+function ago(iso){
+  const d = Math.round((startOfDay(new Date()) - startOfDay(new Date(iso)))/86400000);
+  if(d<=0) return 'heute'; if(d===1) return 'gestern'; return `vor ${d} Tagen`;
+}
+function startOfDay(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
+function dateDE(iso){ return new Date(iso).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit'}); }
+function logsFor(id){ return logs.filter(l=>l.exerciseId===id).sort((a,b)=>b.date.localeCompare(a.date)); }
+function setsText(sets){ return sets.map(s=>`${fmt(s.w)}×${s.r}`).join(' · '); }
+function topWeight(l){ return Math.max(0,...l.sets.map(s=>s.w)); }
+
+async function resizePhoto(file){
+  const img = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=URL.createObjectURL(file); });
+  const max = 900, sc = Math.min(1, max/Math.max(img.width,img.height));
+  const c = document.createElement('canvas'); c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(img.src);
+  return new Promise(res=>c.toBlob(res,'image/jpeg',0.75));
+}
+
+/* ---------- Navigation ---------- */
+let view = {name:'list'}, filter = 'Alle', query = '';
+function go(v){ view = v; render(); window.scrollTo(0,0); }
+$('#backBtn').onclick = () => {
+  if(view.name==='form' && view.id) go({name:'detail', id:view.id});
+  else go({name:'list'});
+};
+$('#settingsBtn').onclick = () => go({name:'settings'});
+$('#fab').onclick = () => go({name:'form'});
+
+function render(){
+  const app = $('#app');
+  $('#backBtn').classList.toggle('hidden', view.name==='list');
+  $('#settingsBtn').classList.toggle('hidden', view.name!=='list');
+  $('#fab').classList.toggle('hidden', view.name!=='list');
+  if(view.name==='list') renderList(app);
+  else if(view.name==='detail') renderDetail(app);
+  else if(view.name==='form') renderForm(app);
+  else if(view.name==='settings') renderSettings(app);
+}
+
+/* ---------- Liste ---------- */
+function renderList(app){
+  $('#title').textContent = 'Life Leveling';
+  const used = MUSCLES.filter(m => exercises.some(e=>e.muscle===m));
+  const chips = ['Alle', ...used];
+  if(!chips.includes(filter)) filter = 'Alle';
+  let list = exercises.filter(e => filter==='Alle' || e.muscle===filter)
+    .filter(e => !query || (e.name+' '+(e.note||'')).toLowerCase().includes(query.toLowerCase()));
+  const lastDate = id => (logsFor(id)[0]||{}).date || '';
+  list.sort((a,b)=> lastDate(b).localeCompare(lastDate(a)) || a.name.localeCompare(b.name,'de'));
+
+  app.innerHTML = `
+    ${exercises.length>4 ? `<input class="search" id="q" placeholder="Suchen …" value="${esc(query)}">` : ''}
+    <div class="chips">${chips.map(c=>`<button class="chip ${c===filter?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div class="list">${list.length ? list.map(e=>{
+      const l = logsFor(e.id)[0]; const u = photoURL(e);
+      return `<button class="ex" data-id="${e.id}">
+        ${u ? `<img class="thumb" src="${u}" alt="">` : `<div class="thumb">🏋️</div>`}
+        <div class="t">
+          <div class="n">${esc(e.name)}</div>
+          <div class="s"><span class="tag">${esc(e.muscle)}</span>${esc(e.note||'')}</div>
+          ${l ? `<div class="l">${setsText(l.sets)} kg · ${ago(l.date)}</div>` : `<div class="s">Noch kein Training</div>`}
+        </div></button>`;}).join('')
+      : `<div class="empty">${exercises.length ? 'Keine Übung in diesem Filter.' : 'Noch keine Übungen.<br>Tippe auf <b>+ Übung</b>, mach ein Foto von der Maschine und leg los.'}</div>`}
+    </div>`;
+  app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.dataset.c; render();});
+  app.querySelectorAll('.ex').forEach(b=>b.onclick=()=>go({name:'detail',id:b.dataset.id}));
+  const q = $('#q'); if(q) q.oninput = e => { query = e.target.value; const pos=q.selectionStart; render(); const n=$('#q'); n.focus(); n.setSelectionRange(pos,pos); };
+}
+
+/* ---------- Übung anlegen / bearbeiten ---------- */
+let draftPhoto = undefined; // undefined = unverändert, null = entfernt, Blob = neu
+function renderForm(app){
+  const ex = view.id ? exercises.find(e=>e.id===view.id) : null;
+  $('#title').textContent = ex ? 'Übung bearbeiten' : 'Neue Übung';
+  if(view.fresh !== false){ draftPhoto = undefined; view.fresh = false; }
+  const currentPhoto = draftPhoto instanceof Blob ? URL.createObjectURL(draftPhoto) : (draftPhoto===null ? null : (ex ? photoURL(ex) : null));
+  app.innerHTML = `
+    <div class="card">
+      <div class="photo-pick">
+        ${currentPhoto ? `<img class="thumb" src="${currentPhoto}" alt="">` : `<div class="thumb">📷</div>`}
+        <div style="flex:1">
+          <button class="btn ghost" id="takePhoto" style="margin:0">${currentPhoto?'Foto ändern':'Foto der Maschine'}</button>
+          ${currentPhoto ? `<button class="btn danger" id="rmPhoto" style="margin-top:8px;padding:10px">Foto entfernen</button>`:''}
+        </div>
+      </div>
+      <label>Name der Übung</label>
+      <input id="fName" placeholder="z. B. Brustpresse" value="${esc(ex?.name||'')}" autocomplete="off">
+      <label>Muskelgruppe</label>
+      <select id="fMuscle">${MUSCLES.map(m=>`<option ${ (ex?.muscle|| (filter!=='Alle'?filter:'Brust'))===m?'selected':''}>${m}</option>`).join('')}</select>
+      <label>Notiz (Maschine, Gym, Sitzposition …)</label>
+      <input id="fNote" placeholder="z. B. Gym A, Maschine links, Sitz 4" value="${esc(ex?.note||'')}">
+      <label>Ziel: Sätze · Wdh. von · bis</label>
+      <div class="row2">
+        <input id="fSets" inputmode="numeric" value="${ex?.targetSets??3}">
+        <input id="fMin" inputmode="numeric" value="${ex?.repMin??8}">
+        <input id="fMax" inputmode="numeric" value="${ex?.repMax??12}">
+      </div>
+      <label>Gewichts-Schritt (kg)</label>
+      <input id="fInc" inputmode="decimal" value="${fmt(ex?.increment??2.5)}">
+    </div>
+    <button class="btn primary" id="save">${ex?'Speichern':'Übung anlegen'}</button>
+    ${ex ? `<button class="btn danger" id="remove">Übung löschen</button>`:''}
+  `;
+  $('#takePhoto').onclick = () => { const i=$('#photoInput'); i.value=''; i.click(); };
+  $('#photoInput').onchange = async e => {
+    const f = e.target.files[0]; if(!f) return;
+    keepFormValues(); draftPhoto = await resizePhoto(f); render(); restoreFormValues();
+  };
+  const rm = $('#rmPhoto'); if(rm) rm.onclick = () => { keepFormValues(); draftPhoto = null; render(); restoreFormValues(); };
+  $('#save').onclick = async () => {
+    const name = $('#fName').value.trim();
+    if(!name){ toast('Bitte einen Namen eingeben'); $('#fName').focus(); return; }
+    const obj = ex ? {...ex} : {id:uid(), createdAt:new Date().toISOString()};
+    Object.assign(obj, {
+      name, muscle: $('#fMuscle').value, note: $('#fNote').value.trim(),
+      targetSets: Math.max(1, Math.round(num($('#fSets').value))||3),
+      repMin: Math.round(num($('#fMin').value))||8,
+      repMax: Math.round(num($('#fMax').value))||12,
+      increment: num($('#fInc').value)||2.5,
+    });
+    if(draftPhoto !== undefined){ obj.photo = draftPhoto; dropURL(obj.id); }
+    await put('exercises', obj);
+    const i = exercises.findIndex(e=>e.id===obj.id); if(i>=0) exercises[i]=obj; else exercises.push(obj);
+    toast('Gespeichert'); go({name:'detail', id:obj.id});
+  };
+  const r = $('#remove'); if(r) r.onclick = async () => {
+    if(!confirm(`„${ex.name}“ und alle ${logsFor(ex.id).length} Einträge löschen?`)) return;
+    for(const l of logsFor(ex.id)) await del('logs', l.id);
+    await del('exercises', ex.id); dropURL(ex.id);
+    exercises = exercises.filter(e=>e.id!==ex.id); logs = logs.filter(l=>l.exerciseId!==ex.id);
+    toast('Gelöscht'); go({name:'list'});
+  };
+}
+let formCache = null;
+function keepFormValues(){ formCache = ['fName','fMuscle','fNote','fSets','fMin','fMax','fInc'].map(id=>[id,$('#'+id).value]); }
+function restoreFormValues(){ if(formCache) formCache.forEach(([id,v])=>{ const el=$('#'+id); if(el) el.value=v; }); formCache=null; }
+
+/* ---------- Detail: Training eintragen + Verlauf ---------- */
+let draftSets = null;
+function renderDetail(app){
+  const ex = exercises.find(e=>e.id===view.id);
+  if(!ex){ go({name:'list'}); return; }
+  $('#title').textContent = ex.name;
+  const hist = logsFor(ex.id), last = hist[0];
+  if(!draftSets || draftSets.exId !== ex.id){
+    const base = last ? last.sets.map(s=>({...s})) : Array.from({length:ex.targetSets},()=>({w:0,r:ex.repMax}));
+    draftSets = {exId:ex.id, sets: base};
+    // Progressive Overload: alle Sätze am oberen Ende geschafft -> Gewicht vorschlagen
+    if(last && last.sets.length && last.sets.every(s=>s.r>=ex.repMax)){
+      draftSets.sets = draftSets.sets.map(s=>({w:s.w+ex.increment, r:ex.repMin}));
+      draftSets.bumped = true;
+    }
+  }
+  const u = photoURL(ex);
+  app.innerHTML = `
+    ${u ? `<img class="hero" src="${u}" alt="">` : ''}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div><span class="tag">${esc(ex.muscle)}</span><span class="muted">${esc(ex.note||'')}</span></div>
+      <button class="iconbtn" id="edit" aria-label="Bearbeiten">✎</button>
+    </div>
+    ${draftSets.bumped ? `<div class="hint">💪 Letztes Mal alle Sätze mit ${ex.repMax}+ Wdh. geschafft – heute <b>+${fmt(ex.increment)} kg</b>. Vorgeschlagen sind ${ex.repMin} Wdh.</div>`:''}
+    <div class="card">
+      <h3>Heute</h3>
+      ${last ? `<div class="last" style="margin-bottom:10px">Letztes Mal (${ago(last.date)}): <b>${setsText(last.sets)}</b></div>` : `<div class="last" style="margin-bottom:10px">Erstes Training – trag dein Gewicht ein.</div>`}
+      <div class="set" style="margin-bottom:2px"><div></div><div class="unit">kg</div><div class="unit">Wdh.</div><div></div></div>
+      <div id="sets">${draftSets.sets.map((s,i)=>`
+        <div class="set">
+          <div class="no">${i+1}</div>
+          <div class="stepper"><button data-i="${i}" data-k="w" data-d="-1">−</button><input data-i="${i}" data-k="w" inputmode="decimal" value="${fmt(s.w)}"><button data-i="${i}" data-k="w" data-d="1">+</button></div>
+          <div class="stepper"><button data-i="${i}" data-k="r" data-d="-1">−</button><input data-i="${i}" data-k="r" inputmode="numeric" value="${s.r}"><button data-i="${i}" data-k="r" data-d="1">+</button></div>
+          <button class="del" data-rm="${i}" aria-label="Satz entfernen">✕</button>
+        </div>`).join('')}</div>
+      <button class="btn ghost" id="addSet">+ Satz</button>
+      <button class="btn primary" id="logSave">Training speichern</button>
+    </div>
+    ${hist.length>1 ? `<div class="card"><h3>Fortschritt (Top-Gewicht)</h3>${chart(hist)}</div>`:''}
+    <div class="card">
+      <h3>Verlauf</h3>
+      ${hist.length ? hist.map(l=>`<div class="hist"><div><div class="d">${dateDE(l.date)}</div><div class="v">${setsText(l.sets)} kg</div></div><button class="del" data-log="${l.id}" aria-label="Eintrag löschen">🗑</button></div>`).join('') : '<div class="muted">Noch keine Einträge.</div>'}
+    </div>`;
+
+  $('#edit').onclick = () => go({name:'form', id:ex.id, fresh:true});
+  app.querySelectorAll('#sets input').forEach(inp => inp.oninput = () => {
+    const s = draftSets.sets[+inp.dataset.i];
+    s[inp.dataset.k] = inp.dataset.k==='w' ? num(inp.value) : Math.round(num(inp.value));
+  });
+  app.querySelectorAll('#sets .stepper button').forEach(b => b.onclick = () => {
+    const s = draftSets.sets[+b.dataset.i], k = b.dataset.k, d = +b.dataset.d;
+    s[k] = Math.max(0, k==='w' ? Math.round((s[k] + d*ex.increment)*100)/100 : s[k] + d);
+    b.parentElement.querySelector('input').value = k==='w' ? fmt(s[k]) : s[k];
+  });
+  app.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { draftSets.sets.splice(+b.dataset.rm,1); render(); });
+  $('#addSet').onclick = () => {
+    const prev = draftSets.sets[draftSets.sets.length-1] || {w:0,r:ex.repMax};
+    draftSets.sets.push({...prev}); render();
+  };
+  $('#logSave').onclick = async () => {
+    const sets = draftSets.sets.filter(s=>s.r>0);
+    if(!sets.length){ toast('Mindestens ein Satz mit Wdh.'); return; }
+    const entry = {id:uid(), exerciseId:ex.id, date:new Date().toISOString(), sets};
+    await put('logs', entry); logs.push(entry);
+    draftSets = null; toast('Training gespeichert ✓'); render();
+  };
+  app.querySelectorAll('[data-log]').forEach(b => b.onclick = async () => {
+    if(!confirm('Diesen Eintrag löschen?')) return;
+    await del('logs', b.dataset.log); logs = logs.filter(l=>l.id!==b.dataset.log); render();
+  });
+}
+
+function chart(hist){
+  const pts = hist.slice(0,20).reverse().map(l=>topWeight(l));
+  const W=320,H=140,P=22, mn=Math.min(...pts), mx=Math.max(...pts), span=(mx-mn)||1;
+  const x = i => P + i*(W-2*P)/Math.max(1,pts.length-1);
+  const y = v => H-P - (v-mn)*(H-2*P)/span;
+  const d = pts.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${pts.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="var(--accent)"/>`).join('')}
+    <text x="${P}" y="14" fill="var(--muted)" font-size="11">max ${fmt(mx)} kg</text>
+    <text x="${P}" y="${H-4}" fill="var(--muted)" font-size="11">min ${fmt(mn)} kg</text>
+  </svg>`;
+}
+
+/* ---------- Einstellungen: Backup ---------- */
+function blobToDataURL(b){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(b); }); }
+async function dataURLToBlob(u){ return (await fetch(u)).blob(); }
+
+async function renderSettings(app){
+  $('#title').textContent = 'Einstellungen';
+  let persisted = false, usage = '';
+  try{ persisted = await navigator.storage?.persisted?.(); const e = await navigator.storage?.estimate?.(); if(e) usage = `${(e.usage/1048576).toFixed(1)} MB belegt`; }catch(_){}
+  app.innerHTML = `
+    <div class="card">
+      <h3>Daten</h3>
+      <div class="muted">${exercises.length} Übungen · ${logs.length} Trainingseinträge ${usage?'· '+usage:''}</div>
+      <div class="muted" style="margin-top:6px">Speicherung: nur auf diesem Gerät ${persisted?'(dauerhaft geschützt ✓)':''}. Mach ab und zu ein Backup.</div>
+      <button class="btn primary" id="exp">Backup exportieren</button>
+      <button class="btn ghost" id="imp">Backup importieren</button>
+    </div>
+    <div class="muted" style="text-align:center">Life Leveling v${APP_VERSION}</div>`;
+  $('#exp').onclick = exportData;
+  $('#imp').onclick = () => { const i=$('#importInput'); i.value=''; i.click(); };
+}
+async function exportData(){
+  const ex = await Promise.all(exercises.map(async e=>({...e, photo: e.photo ? await blobToDataURL(e.photo) : null})));
+  const data = {app:'life-leveling', version:1, exportedAt:new Date().toISOString(), exercises:ex, logs};
+  const name = `life-leveling-backup-${new Date().toISOString().slice(0,10)}.json`;
+  const file = new File([JSON.stringify(data)], name, {type:'application/json'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title:'Life Leveling Backup'}); return; }catch(e){ if(e.name==='AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+}
+$('#importInput').onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const data = JSON.parse(await f.text());
+    if(data.app!=='life-leveling') throw new Error('Keine Life-Leveling-Datei');
+    for(const x of data.exercises){ const o={...x, photo: x.photo ? await dataURLToBlob(x.photo) : null}; await put('exercises',o); dropURL(o.id); }
+    for(const l of data.logs) await put('logs', l);
+    exercises = await all('exercises'); logs = await all('logs');
+    toast(`Importiert: ${data.exercises.length} Übungen`); go({name:'list'});
+  }catch(err){ alert('Import fehlgeschlagen: '+err.message); }
+};
+
+/* ---------- Start ---------- */
+(async () => {
+  db = await openDB();
+  exercises = await all('exercises'); logs = await all('logs');
+  try{ navigator.storage?.persist?.(); }catch(_){}
+  render();
+  if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');
+})();
+</script>
+</body>
+</html>
