@@ -10,17 +10,18 @@
 <meta name="theme-color" content="#0e1116">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <title>Life Leveling</title>
 <style>
 :root{
   --bg:#0e1116; --card:#171b22; --card2:#1f2530; --line:#2a313d;
   --text:#e8ecf1; --muted:#8a94a3; --accent:#22c55e; --accent-d:#16a34a;
-  --warn:#f59e0b; --danger:#ef4444; --r:14px;
+  --warn:#f59e0b; --danger:#ef4444; --r:14px; --tabh:62px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);
   font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
-body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 90px)}
+body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + var(--tabh) + 90px)}
 header{position:sticky;top:0;z-index:5;background:rgba(14,17,22,.92);backdrop-filter:blur(10px);
   display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
 header h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -44,9 +45,10 @@ main{padding:12px 16px}
 .ex .s{font-size:13px;color:var(--muted);margin-top:2px}
 .ex .l{font-size:13px;color:var(--accent);margin-top:2px}
 .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--muted);margin-right:4px}
-.fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:6;
-  background:var(--accent);color:#06210f;border:0;border-radius:999px;padding:16px 22px;
-  font-size:17px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.tag.warn{background:rgba(245,158,11,.15);color:#fcd34d}
+.fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + var(--tabh) + 14px);z-index:6;
+  background:var(--accent);color:#06210f;border:0;border-radius:999px;padding:14px 20px;
+  font-size:16px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .empty{text-align:center;color:var(--muted);padding:48px 16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
 .card h3{margin:0 0 10px;font-size:15px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
@@ -54,13 +56,19 @@ main{padding:12px 16px}
 label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);
   border-radius:10px;padding:12px;font:inherit;font-size:16px}
+textarea{min-height:160px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
 .row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}
+.row4 input{padding:10px 6px;text-align:center}
 .btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font:inherit;font-weight:700;font-size:17px;margin-top:12px}
 .btn.primary{background:var(--accent);color:#06210f}
 .btn.ghost{background:var(--card2);color:var(--text)}
 .btn.danger{background:transparent;color:var(--danger);border:1px solid var(--line)}
+.btn.small{padding:11px;font-size:15px;margin-top:0}
 .btn:active{opacity:.8}
+.btn:disabled{opacity:.4}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .set{display:grid;grid-template-columns:28px 1fr 1fr 36px;gap:8px;align-items:center;margin-bottom:8px}
 .set .no{color:var(--muted);text-align:center;font-weight:600}
 .stepper{display:flex;align-items:stretch;background:var(--card2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -71,6 +79,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-c
 .unit{font-size:11px;color:var(--muted);text-align:center;margin-top:-4px;margin-bottom:2px}
 .del{background:none;border:0;color:var(--muted);font-size:20px}
 .hint{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);color:#bbf7d0;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.hint.warn{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35);color:#fde68a}
 .last{font-size:14px;color:var(--muted)}
 .last b{color:var(--text)}
 .hist{border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
@@ -81,11 +90,42 @@ svg.chart{width:100%;height:140px;display:block}
 .photo-pick{display:flex;gap:12px;align-items:center}
 .photo-pick .thumb{width:84px;height:84px}
 .muted{color:var(--muted);font-size:13px}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + var(--tabh) + 80px);transform:translateX(-50%);
   background:#e8ecf1;color:#0e1116;padding:10px 16px;border-radius:999px;font-weight:600;z-index:20;
   opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 .hidden{display:none!important}
+/* Tab-Leiste */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;background:rgba(14,17,22,.96);
+  backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;height:var(--tabh);background:none;border:0;color:var(--muted);font:inherit;font-size:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.tabs button .i{font-size:22px;line-height:1}
+nav.tabs button.on{color:var(--accent);font-weight:600}
+/* Küche */
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;background:none;border:0;color:var(--muted);padding:9px;border-radius:9px;font:inherit;font-size:15px}
+.seg button.on{background:var(--card2);color:var(--text);font-weight:600}
+.grp{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:16px 4px 8px;font-weight:600}
+.food{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 10px 10px 14px;margin-bottom:8px}
+.food .t{flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:0}
+.food .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.food .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.cart{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:19px}
+.cart.on{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.5);color:var(--accent)}
+.shop{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.shop input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--accent)}
+.shop .n{flex:1}
+.shop.done .n{text-decoration:line-through;color:var(--muted)}
+.addrow{display:flex;gap:8px;margin-bottom:8px}
+.addrow input{flex:1}
+.addrow button{flex:none;width:auto;padding:0 18px;margin:0}
+.macro{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-top:6px}
+.macro div{background:var(--card2);border-radius:10px;padding:8px 4px}
+.macro b{display:block;font-size:16px}
+.macro span{font-size:11px;color:var(--muted)}
+.toggle{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.toggle input{width:24px;height:24px;accent-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -96,24 +136,41 @@ svg.chart{width:100%;height:140px;display:block}
 </header>
 <main id="app"></main>
 <button class="fab" id="fab">+ Übung</button>
+<nav class="tabs" id="tabs">
+  <button data-tab="training"><span class="i">🏋️</span>Training</button>
+  <button data-tab="kitchen"><span class="i">🥗</span>Küche</button>
+</nav>
 <div class="toast" id="toast"></div>
 <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden">
-<input type="file" id="importInput" accept="application/json,.json" class="hidden">
+<input type="file" id="importInput" accept="application/json,.json,.txt" class="hidden">
+<input type="file" id="receiptFile" accept="application/json,.json,.txt" class="hidden">
 
 <script>
 'use strict';
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.2.0';
 const MUSCLES = ['Brust','Rücken','Schultern','Bizeps','Trizeps','Beine','Beinbeuger','Po','Waden','Bauch','Ganzkörper','Cardio'];
+const FOOD_CATS = ['Obst & Gemüse','Brot & Backwaren','Vorrat','Fleisch & Fisch','Milch & Eier','Kühlregal & Fertiges','Saucen','Süßes & Snacks','Getränke','Haushalt','Sonstiges'];
+const UNITS = ['g','ml','Stk'];
 
-/* ---------- Speicher (IndexedDB, lokal auf dem Handy) ---------- */
+/* =====================================================================
+   DATENMODELL (lokal in IndexedDB, 1:1 übertragbar nach Supabase)
+   exercises  {id, name, muscle, note, photo, targetSets, repMin, repMax, increment}
+   logs       {id, exerciseId, date, sets:[{w,r}]}
+   foods      {id, name, receiptNames[], category, unit, packSize,
+               per100:{kcal,protein,carbs,fat}|null, nutritionSource, isFood, inRotation}
+   purchases  {id, date, store, total, items:[{foodId, receiptName, qty, amount, price}]}
+   shopping   {id, foodId|null, name, done, createdAt}
+   später:    recipes {id, name, servings, ingredients:[{foodId, amount}], steps}
+              foodlog {id, date, foodId|recipeId, amount}
+   ===================================================================== */
 let db;
+const STORES = ['exercises','logs','foods','purchases','shopping'];
 function openDB(){
   return new Promise((res,rej)=>{
-    const r = indexedDB.open('lifeleveling',1);
+    const r = indexedDB.open('lifeleveling', 2);
     r.onupgradeneeded = () => {
       const d = r.result;
-      if(!d.objectStoreNames.contains('exercises')) d.createObjectStore('exercises',{keyPath:'id'});
-      if(!d.objectStoreNames.contains('logs')) d.createObjectStore('logs',{keyPath:'id'});
+      for(const s of STORES) if(!d.objectStoreNames.contains(s)) d.createObjectStore(s,{keyPath:'id'});
     };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
@@ -131,7 +188,7 @@ const put = (n,v) => store(n,'readwrite',s=>s.put(v));
 const del = (n,id) => store(n,'readwrite',s=>s.delete(id));
 const all = n => store(n,'readonly',s=>s.getAll());
 
-let exercises = [], logs = [];
+let exercises = [], logs = [], foods = [], purchases = [], shopping = [];
 const urls = new Map();
 function photoURL(ex){
   if(!ex.photo) return null;
@@ -141,17 +198,18 @@ function photoURL(ex){
 function dropURL(id){ if(urls.has(id)){ URL.revokeObjectURL(urls.get(id)); urls.delete(id);} }
 
 /* ---------- Helfer ---------- */
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2,9));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = v => { const n = parseFloat(String(v).replace(',','.')); return isFinite(n) ? n : 0; };
+const numOrNull = v => { if(v===''||v==null) return null; const n = parseFloat(String(v).replace(',','.')); return isFinite(n) ? n : null; };
 const fmt = n => (Math.round(n*100)/100).toLocaleString('de-DE');
+const eur = n => Number(n).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €';
+const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),1800); }
-function ago(iso){
-  const d = Math.round((startOfDay(new Date()) - startOfDay(new Date(iso)))/86400000);
-  if(d<=0) return 'heute'; if(d===1) return 'gestern'; return `vor ${d} Tagen`;
-}
 function startOfDay(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
+function daysAgo(iso){ return Math.round((startOfDay(new Date()) - startOfDay(new Date(iso)))/86400000); }
+function ago(iso){ const d = daysAgo(iso); if(d<=0) return 'heute'; if(d===1) return 'gestern'; return `vor ${d} Tagen`; }
 function dateDE(iso){ return new Date(iso).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit'}); }
 function logsFor(id){ return logs.filter(l=>l.exerciseId===id).sort((a,b)=>b.date.localeCompare(a.date)); }
 function setsText(sets){ return sets.map(s=>`${fmt(s.w)}×${s.r}`).join(' · '); }
@@ -167,29 +225,40 @@ async function resizePhoto(file){
 }
 
 /* ---------- Navigation ---------- */
+let tab = 'training';
 let view = {name:'list'}, filter = 'Alle', query = '';
+let kitchenSeg = 'rotation', foodFilter = 'Alle', foodQuery = '';
+const ROOT = {training:{name:'list'}, kitchen:{name:'kitchen'}};
 function go(v){ view = v; render(); window.scrollTo(0,0); }
+function isRoot(){ return view.name==='list' || view.name==='kitchen'; }
 $('#backBtn').onclick = () => {
   if(view.name==='form' && view.id) go({name:'detail', id:view.id});
-  else go({name:'list'});
+  else go(ROOT[tab]);
 };
 $('#settingsBtn').onclick = () => go({name:'settings'});
 $('#fab').onclick = () => go({name:'form'});
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab; try{ localStorage.setItem('ll-tab', tab); }catch(_){}
+  go(ROOT[tab]);
+});
 
 function render(){
   const app = $('#app');
-  $('#backBtn').classList.toggle('hidden', view.name==='list');
-  $('#settingsBtn').classList.toggle('hidden', view.name!=='list');
+  const root = isRoot();
+  $('#backBtn').classList.toggle('hidden', root);
+  $('#settingsBtn').classList.toggle('hidden', !root);
   $('#fab').classList.toggle('hidden', view.name!=='list');
-  if(view.name==='list') renderList(app);
-  else if(view.name==='detail') renderDetail(app);
-  else if(view.name==='form') renderForm(app);
-  else if(view.name==='settings') renderSettings(app);
+  $('#tabs').classList.toggle('hidden', !root);
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
+  ({list:renderList, detail:renderDetail, form:renderForm, settings:renderSettings,
+    kitchen:renderKitchen, food:renderFood, receipt:renderReceipt})[view.name](app);
 }
 
-/* ---------- Liste ---------- */
+/* =====================================================================
+   TRAINING
+   ===================================================================== */
 function renderList(app){
-  $('#title').textContent = 'Life Leveling';
+  $('#title').textContent = 'Training';
   const used = MUSCLES.filter(m => exercises.some(e=>e.muscle===m));
   const chips = ['Alle', ...used];
   if(!chips.includes(filter)) filter = 'Alle';
@@ -217,8 +286,7 @@ function renderList(app){
   const q = $('#q'); if(q) q.oninput = e => { query = e.target.value; const pos=q.selectionStart; render(); const n=$('#q'); n.focus(); n.setSelectionRange(pos,pos); };
 }
 
-/* ---------- Übung anlegen / bearbeiten ---------- */
-let draftPhoto = undefined; // undefined = unverändert, null = entfernt, Blob = neu
+let draftPhoto = undefined;
 function renderForm(app){
   const ex = view.id ? exercises.find(e=>e.id===view.id) : null;
   $('#title').textContent = ex ? 'Übung bearbeiten' : 'Neue Übung';
@@ -285,7 +353,6 @@ let formCache = null;
 function keepFormValues(){ formCache = ['fName','fMuscle','fNote','fSets','fMin','fMax','fInc'].map(id=>[id,$('#'+id).value]); }
 function restoreFormValues(){ if(formCache) formCache.forEach(([id,v])=>{ const el=$('#'+id); if(el) el.value=v; }); formCache=null; }
 
-/* ---------- Detail: Training eintragen + Verlauf ---------- */
 let draftSets = null;
 function renderDetail(app){
   const ex = exercises.find(e=>e.id===view.id);
@@ -295,7 +362,6 @@ function renderDetail(app){
   if(!draftSets || draftSets.exId !== ex.id){
     const base = last ? last.sets.map(s=>({...s})) : Array.from({length:ex.targetSets},()=>({w:0,r:ex.repMax}));
     draftSets = {exId:ex.id, sets: base};
-    // Progressive Overload: alle Sätze am oberen Ende geschafft -> Gewicht vorschlagen
     if(last && last.sets.length && last.sets.every(s=>s.r>=ex.repMax)){
       draftSets.sets = draftSets.sets.map(s=>({w:s.w+ex.increment, r:ex.repMin}));
       draftSets.bumped = true;
@@ -371,7 +437,250 @@ function chart(hist){
   </svg>`;
 }
 
-/* ---------- Einstellungen: Backup ---------- */
+/* =====================================================================
+   KÜCHE: Lebensmittel-Rotation + Einkaufsliste
+   ===================================================================== */
+function purchaseIndex(){
+  // foodId -> {count, last}
+  const idx = new Map();
+  for(const p of purchases) for(const it of p.items){
+    if(!it.foodId) continue;
+    const e = idx.get(it.foodId) || {count:0, last:''};
+    e.count++; if(p.date > e.last) e.last = p.date;
+    idx.set(it.foodId, e);
+  }
+  return idx;
+}
+const openShop = () => shopping.filter(s=>!s.done);
+const onList = foodId => shopping.some(s=>!s.done && s.foodId===foodId);
+function macroLine(f){
+  if(!f.isFood) return '';
+  if(!f.per100) return '<span class="tag warn">Nährwerte fehlen</span>';
+  const p = f.per100;
+  return `${Math.round(p.kcal)} kcal · P ${fmt(p.protein)} · K ${fmt(p.carbs)} · F ${fmt(p.fat)} <span style="opacity:.7">/100${f.unit==='ml'?'ml':'g'}</span>${f.nutritionSource==='geschätzt'?' ~':''}`;
+}
+
+function renderKitchen(app){
+  $('#title').textContent = 'Küche';
+  const open = openShop().length;
+  app.innerHTML = `
+    <div class="seg">
+      <button data-s="rotation" class="${kitchenSeg==='rotation'?'on':''}">Rotation (${foods.length})</button>
+      <button data-s="shop" class="${kitchenSeg==='shop'?'on':''}">Einkaufsliste${open?` (${open})`:''}</button>
+    </div>
+    <div id="seg"></div>`;
+  app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{kitchenSeg=b.dataset.s; render();});
+  if(kitchenSeg==='rotation') renderRotation($('#seg')); else renderShopping($('#seg'));
+}
+
+function renderRotation(el){
+  const idx = purchaseIndex();
+  const usedCats = FOOD_CATS.filter(c=>foods.some(f=>f.category===c));
+  if(!['Alle',...usedCats].includes(foodFilter)) foodFilter='Alle';
+  const list = foods.filter(f=>foodFilter==='Alle'||f.category===foodFilter)
+    .filter(f=>!foodQuery || norm(f.name+' '+(f.receiptNames||[]).join(' ')).includes(norm(foodQuery)));
+  const groups = FOOD_CATS.map(c=>[c, list.filter(f=>f.category===c).sort((a,b)=>a.name.localeCompare(b.name,'de'))]).filter(g=>g[1].length);
+  el.innerHTML = `
+    <div class="btnrow">
+      <button class="btn primary small" id="impBtn">🧾 Beleg importieren</button>
+      <button class="btn ghost small" id="newFood">+ Lebensmittel</button>
+    </div>
+    ${foods.length>8 ? `<input class="search" id="fq" placeholder="Lebensmittel suchen …" value="${esc(foodQuery)}">`:''}
+    ${foods.length ? `<div class="chips">${['Alle',...usedCats].map(c=>`<button class="chip ${c===foodFilter?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+    ${groups.length ? groups.map(([c,items])=>`
+      <div class="grp">${esc(c)}</div>
+      ${items.map(f=>{ const p = idx.get(f.id); return `
+        <div class="food">
+          <button class="t" data-f="${f.id}">
+            <div class="n">${esc(f.name)}</div>
+            <div class="s">${macroLine(f)}</div>
+            <div class="s">${p ? `zuletzt gekauft ${ago(p.last)} · ${p.count}×` : 'noch nicht gekauft'}</div>
+          </button>
+          <button class="cart ${onList(f.id)?'on':''}" data-cart="${f.id}" aria-label="Auf Einkaufsliste">${onList(f.id)?'✓':'🛒'}</button>
+        </div>`;}).join('')}`).join('')
+    : `<div class="empty">${foods.length?'Nichts gefunden.':'Noch keine Lebensmittel.<br>Importiere deinen ersten Einkaufsbeleg.'}</div>`}`;
+  $('#impBtn').onclick = () => go({name:'receipt'});
+  $('#newFood').onclick = () => go({name:'food'});
+  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{foodFilter=b.dataset.c; render();});
+  el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>go({name:'food', id:b.dataset.f}));
+  el.querySelectorAll('[data-cart]').forEach(b=>b.onclick=async()=>{ await toggleCart(b.dataset.cart); render(); });
+  const q=$('#fq'); if(q) q.oninput=e=>{ foodQuery=e.target.value; const pos=q.selectionStart; render(); const n=$('#fq'); n.focus(); n.setSelectionRange(pos,pos); };
+}
+
+async function toggleCart(foodId){
+  const existing = shopping.find(s=>!s.done && s.foodId===foodId);
+  if(existing){ await del('shopping', existing.id); shopping = shopping.filter(s=>s.id!==existing.id); toast('Von Liste entfernt'); return; }
+  const f = foods.find(x=>x.id===foodId);
+  const item = {id:uid(), foodId, name:f.name, done:false, createdAt:new Date().toISOString()};
+  await put('shopping', item); shopping.push(item); toast('Auf Einkaufsliste ✓');
+}
+
+function renderShopping(el){
+  const catOf = s => (foods.find(f=>f.id===s.foodId)||{}).category || 'Sonstiges';
+  const open = openShop(), done = shopping.filter(s=>s.done);
+  const groups = FOOD_CATS.map(c=>[c, open.filter(s=>catOf(s)===c)]).filter(g=>g[1].length);
+  const row = s => `<label class="shop ${s.done?'done':''}"><input type="checkbox" data-sh="${s.id}" ${s.done?'checked':''}><span class="n">${esc(s.name)}</span><button class="del" data-shdel="${s.id}" aria-label="Entfernen">✕</button></label>`;
+  el.innerHTML = `
+    <div class="addrow"><input id="shopAdd" placeholder="Etwas hinzufügen …" autocomplete="off"><button class="btn primary" id="shopAddBtn">+</button></div>
+    <div class="muted" style="margin:0 4px 4px">Tipp: In der Rotation auf 🛒 tippen.</div>
+    ${groups.map(([c,items])=>`<div class="grp">${esc(c)}</div>${items.map(row).join('')}`).join('')}
+    ${!open.length ? `<div class="empty">Einkaufsliste ist leer.</div>`:''}
+    ${done.length ? `<div class="grp">Erledigt</div>${done.map(row).join('')}<button class="btn ghost" id="clearDone">Erledigte entfernen</button>`:''}`;
+  const add = async () => {
+    const v = $('#shopAdd').value.trim(); if(!v) return;
+    const match = foods.find(f=>norm(f.name)===norm(v));
+    const item = {id:uid(), foodId: match?match.id:null, name: match?match.name:v, done:false, createdAt:new Date().toISOString()};
+    await put('shopping', item); shopping.push(item); render(); $('#shopAdd').focus();
+  };
+  $('#shopAddBtn').onclick = add;
+  $('#shopAdd').onkeydown = e => { if(e.key==='Enter') add(); };
+  el.querySelectorAll('[data-sh]').forEach(c=>c.onchange=async()=>{
+    const s = shopping.find(x=>x.id===c.dataset.sh); s.done = c.checked; await put('shopping', s); render();
+  });
+  el.querySelectorAll('[data-shdel]').forEach(b=>b.onclick=async e=>{
+    e.preventDefault(); await del('shopping', b.dataset.shdel); shopping = shopping.filter(s=>s.id!==b.dataset.shdel); render();
+  });
+  const cd = $('#clearDone'); if(cd) cd.onclick = async () => {
+    for(const s of done) await del('shopping', s.id);
+    shopping = shopping.filter(s=>!s.done); render();
+  };
+}
+
+function renderFood(app){
+  const f = view.id ? foods.find(x=>x.id===view.id) : null;
+  $('#title').textContent = f ? f.name : 'Neues Lebensmittel';
+  const p = f?.per100 || {};
+  const hist = f ? purchases.filter(pu=>pu.items.some(i=>i.foodId===f.id)).sort((a,b)=>b.date.localeCompare(a.date)) : [];
+  const v = x => x==null ? '' : fmt(x);
+  app.innerHTML = `
+    <div class="card">
+      ${f && f.isFood && f.per100 ? `<div class="macro">
+        <div><b>${Math.round(p.kcal)}</b><span>kcal</span></div><div><b>${fmt(p.protein)}</b><span>Protein</span></div>
+        <div><b>${fmt(p.carbs)}</b><span>Kohlenh.</span></div><div><b>${fmt(p.fat)}</b><span>Fett</span></div></div>
+        <div class="muted" style="text-align:center;margin-top:6px">pro 100 ${f.unit==='ml'?'ml':'g'} · ${esc(f.nutritionSource||'')}</div>`:''}
+      <label>Name</label><input id="fdName" value="${esc(f?.name||'')}" placeholder="z. B. Haferflocken">
+      <label>Kategorie</label><select id="fdCat">${FOOD_CATS.map(c=>`<option ${ (f?.category||'Sonstiges')===c?'selected':''}>${c}</option>`).join('')}</select>
+      <label>Packungsgröße · Einheit</label>
+      <div class="row2" style="grid-template-columns:2fr 1fr">
+        <input id="fdPack" inputmode="decimal" value="${v(f?.packSize)}" placeholder="z. B. 500">
+        <select id="fdUnit">${UNITS.map(u=>`<option ${ (f?.unit||'g')===u?'selected':''}>${u}</option>`).join('')}</select>
+      </div>
+      <label>Nährwerte pro 100 g/ml: kcal · Protein · Kohlenh. · Fett</label>
+      <div class="row4">
+        <input id="fdK" inputmode="decimal" value="${v(p.kcal)}" placeholder="kcal">
+        <input id="fdP" inputmode="decimal" value="${v(p.protein)}" placeholder="P">
+        <input id="fdC" inputmode="decimal" value="${v(p.carbs)}" placeholder="K">
+        <input id="fdF" inputmode="decimal" value="${v(p.fat)}" placeholder="F">
+      </div>
+      <label>Quelle der Nährwerte</label>
+      <select id="fdSrc">${['geschätzt','Verpackung','manuell'].map(s=>`<option ${ (f?.nutritionSource||'manuell')===s?'selected':''}>${s}</option>`).join('')}</select>
+      <div class="toggle"><span>Ist ein Lebensmittel (mit Nährwerten)</span><input type="checkbox" id="fdIsFood" ${f?.isFood===false?'':'checked'}></div>
+      ${f?.receiptNames?.length ? `<div class="muted" style="margin-top:12px">Auf dem Beleg: ${f.receiptNames.map(esc).join(', ')}</div>`:''}
+    </div>
+    <button class="btn primary" id="fdSave">${f?'Speichern':'Anlegen'}</button>
+    ${f ? `<button class="btn ghost" id="fdCart">${onList(f.id)?'✓ Auf der Einkaufsliste':'🛒 Auf Einkaufsliste'}</button>`:''}
+    ${hist.length ? `<div class="card" style="margin-top:12px"><h3>Gekauft</h3>${hist.map(pu=>{const it=pu.items.find(i=>i.foodId===f.id); return `<div class="hist"><div><div class="d">${dateDE(pu.date)} · ${esc(pu.store||'')}</div><div class="v">${it.qty||1}×${it.amount?` · ${fmt(it.amount)} ${esc(f.unit)}`:''}${it.price!=null?` · ${eur(it.price)}`:''}</div></div></div>`;}).join('')}</div>`:''}
+    ${f ? `<button class="btn danger" id="fdDel">Lebensmittel löschen</button>`:''}`;
+  $('#fdSave').onclick = async () => {
+    const name = $('#fdName').value.trim(); if(!name){ toast('Bitte einen Namen eingeben'); return; }
+    const k=numOrNull($('#fdK').value), pr=numOrNull($('#fdP').value), c=numOrNull($('#fdC').value), fa=numOrNull($('#fdF').value);
+    const obj = f ? {...f} : {id:uid(), receiptNames:[], inRotation:true, createdAt:new Date().toISOString()};
+    Object.assign(obj, {name, category:$('#fdCat').value, unit:$('#fdUnit').value, packSize:numOrNull($('#fdPack').value),
+      nutritionSource:$('#fdSrc').value, isFood:$('#fdIsFood').checked, updatedAt:new Date().toISOString(),
+      per100: (k==null&&pr==null&&c==null&&fa==null) ? null : {kcal:k||0, protein:pr||0, carbs:c||0, fat:fa||0}});
+    await put('foods', obj);
+    const i = foods.findIndex(x=>x.id===obj.id); if(i>=0) foods[i]=obj; else foods.push(obj);
+    toast('Gespeichert'); go({name:'kitchen'});
+  };
+  const cb = $('#fdCart'); if(cb) cb.onclick = async () => { await toggleCart(f.id); render(); };
+  const db_ = $('#fdDel'); if(db_) db_.onclick = async () => {
+    if(!confirm(`„${f.name}“ löschen? Die Einkaufs-Historie bleibt erhalten.`)) return;
+    await del('foods', f.id); foods = foods.filter(x=>x.id!==f.id);
+    for(const s of shopping.filter(s=>s.foodId===f.id)){ s.foodId=null; await put('shopping', s); }
+    toast('Gelöscht'); go({name:'kitchen'});
+  };
+}
+
+/* ---------- Beleg-Import (JSON, z. B. von Claude erstellt) ---------- */
+function parseReceipt(text){
+  const t = String(text).replace(/```(json)?/g,'').trim();
+  const start = t.indexOf('{'), end = t.lastIndexOf('}');
+  if(start<0||end<0) throw new Error('Kein JSON gefunden');
+  const d = JSON.parse(t.slice(start,end+1));
+  if(d.type!=='beleg' || !Array.isArray(d.items)) throw new Error('Das ist kein Beleg-Import (type "beleg" fehlt)');
+  return d;
+}
+function findFood(it){
+  const rn = norm(it.receiptName), nn = norm(it.name);
+  return foods.find(f=>(f.receiptNames||[]).some(r=>norm(r)===rn)) || foods.find(f=>norm(f.name)===nn);
+}
+function receiptKey(d){ return 'beleg-' + norm((d.store||'')+' '+(d.date||'')+' '+(d.total||'')).replace(/ /g,'-'); }
+
+function renderReceipt(app){
+  $('#title').textContent = 'Beleg importieren';
+  app.innerHTML = `
+    <div class="hint">So geht's: Foto vom Einkaufsbeleg an Claude schicken → Claude gibt dir einen Import-Text → hier einfügen.</div>
+    <textarea id="rcText" placeholder='{"type":"beleg", ...}'></textarea>
+    <div class="btnrow" style="margin-top:8px">
+      <button class="btn ghost small" id="rcPaste">📋 Einfügen</button>
+      <button class="btn ghost small" id="rcFile">📄 Datei wählen</button>
+    </div>
+    <div id="rcPrev"></div>
+    <button class="btn primary" id="rcGo" disabled>Importieren</button>`;
+  const ta = $('#rcText');
+  const preview = () => {
+    const out = $('#rcPrev'); $('#rcGo').disabled = true;
+    if(!ta.value.trim()){ out.innerHTML=''; return; }
+    try{
+      const d = parseReceipt(ta.value);
+      const known = d.items.filter(findFood).length;
+      const dup = purchases.some(p=>p.id===receiptKey(d));
+      out.innerHTML = `<div class="hint ${dup?'warn':''}">${dup?'⚠️ Dieser Beleg wurde schon importiert.<br>':''}<b>${esc(d.store||'Beleg')}</b> · ${d.date?dateDE(d.date):''} · ${d.total!=null?eur(d.total):''}<br>${d.items.length} Positionen: ${d.items.length-known} neu, ${known} schon in der Rotation</div>`;
+      $('#rcGo').disabled = dup;
+    }catch(e){ out.innerHTML = `<div class="hint warn">${esc(e.message)}</div>`; }
+  };
+  ta.oninput = preview;
+  $('#rcPaste').onclick = async () => { try{ ta.value = await navigator.clipboard.readText(); preview(); }catch(_){ toast('Bitte lange tippen → Einsetzen'); ta.focus(); } };
+  $('#rcFile').onclick = () => { const i=$('#receiptFile'); i.value=''; i.click(); };
+  $('#receiptFile').onchange = async e => { const f=e.target.files[0]; if(f){ ta.value = await f.text(); preview(); } };
+  $('#rcGo').onclick = async () => {
+    try{
+      const n = await importReceipt(parseReceipt(ta.value));
+      toast(`Importiert: ${n.newFoods} neue Lebensmittel`); kitchenSeg='rotation'; go({name:'kitchen'});
+    }catch(e){ alert('Import fehlgeschlagen: '+e.message); }
+  };
+}
+
+async function importReceipt(d){
+  const pid = receiptKey(d);
+  if(purchases.some(p=>p.id===pid)) throw new Error('Beleg schon importiert');
+  let newFoods = 0; const items = [];
+  for(const it of d.items){
+    let f = findFood(it);
+    const per100 = it.per100 && it.per100.kcal!=null ? {kcal:+it.per100.kcal, protein:+it.per100.protein||0, carbs:+it.per100.carbs||0, fat:+it.per100.fat||0} : null;
+    if(!f){
+      f = {id:uid(), name: it.name || it.receiptName, receiptNames: it.receiptName?[it.receiptName]:[],
+        category: FOOD_CATS.includes(it.category)?it.category:'Sonstiges', unit: UNITS.includes(it.unit)?it.unit:'g',
+        packSize: it.packSize ?? null, per100, nutritionSource: per100 ? (it.nutritionSource||'geschätzt') : null,
+        confidence: it.confidence || null, isFood: it.isFood!==false, inRotation:true,
+        createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()};
+      newFoods++; foods.push(f);
+    } else {
+      if(it.receiptName && !(f.receiptNames||[]).some(r=>norm(r)===norm(it.receiptName))) f.receiptNames = [...(f.receiptNames||[]), it.receiptName];
+      if(!f.per100 && per100){ f.per100 = per100; f.nutritionSource = it.nutritionSource||'geschätzt'; }
+      f.updatedAt = new Date().toISOString();
+    }
+    await put('foods', f);
+    items.push({foodId:f.id, receiptName:it.receiptName||null, qty:it.qty||1, amount:it.amount ?? it.packSize ?? null, price:it.price ?? null});
+  }
+  const purchase = {id:pid, date:d.date || new Date().toISOString(), store:d.store||null, total:d.total ?? null, items, importedAt:new Date().toISOString()};
+  await put('purchases', purchase); purchases.push(purchase);
+  return {newFoods};
+}
+
+/* =====================================================================
+   EINSTELLUNGEN: Backup (alle Daten)
+   ===================================================================== */
 function blobToDataURL(b){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(b); }); }
 async function dataURLToBlob(u){ return (await fetch(u)).blob(); }
 
@@ -382,8 +691,8 @@ async function renderSettings(app){
   app.innerHTML = `
     <div class="card">
       <h3>Daten</h3>
-      <div class="muted">${exercises.length} Übungen · ${logs.length} Trainingseinträge ${usage?'· '+usage:''}</div>
-      <div class="muted" style="margin-top:6px">Speicherung: nur auf diesem Gerät ${persisted?'(dauerhaft geschützt ✓)':''}. Mach ab und zu ein Backup.</div>
+      <div class="muted">${exercises.length} Übungen · ${logs.length} Trainings · ${foods.length} Lebensmittel · ${purchases.length} Belege ${usage?'· '+usage:''}</div>
+      <div class="muted" style="margin-top:6px">Speicherung: nur auf diesem Gerät ${persisted?'(dauerhaft geschützt ✓)':''}. Mach vor jedem Update ein Backup.</div>
       <button class="btn primary" id="exp">Backup exportieren</button>
       <button class="btn ghost" id="imp">Backup importieren</button>
     </div>
@@ -393,7 +702,7 @@ async function renderSettings(app){
 }
 async function exportData(){
   const ex = await Promise.all(exercises.map(async e=>({...e, photo: e.photo ? await blobToDataURL(e.photo) : null})));
-  const data = {app:'life-leveling', version:1, exportedAt:new Date().toISOString(), exercises:ex, logs};
+  const data = {app:'life-leveling', version:2, appVersion:APP_VERSION, exportedAt:new Date().toISOString(), exercises:ex, logs, foods, purchases, shopping};
   const name = `life-leveling-backup-${new Date().toISOString().slice(0,10)}.json`;
   const file = new File([JSON.stringify(data)], name, {type:'application/json'});
   if(navigator.canShare && navigator.canShare({files:[file]})){
@@ -407,18 +716,22 @@ $('#importInput').onchange = async e => {
   try{
     const data = JSON.parse(await f.text());
     if(data.app!=='life-leveling') throw new Error('Keine Life-Leveling-Datei');
-    for(const x of data.exercises){ const o={...x, photo: x.photo ? await dataURLToBlob(x.photo) : null}; await put('exercises',o); dropURL(o.id); }
-    for(const l of data.logs) await put('logs', l);
-    exercises = await all('exercises'); logs = await all('logs');
-    toast(`Importiert: ${data.exercises.length} Übungen`); go({name:'list'});
+    for(const x of data.exercises||[]){ const o={...x, photo: x.photo ? await dataURLToBlob(x.photo) : null}; await put('exercises',o); dropURL(o.id); }
+    for(const n of ['logs','foods','purchases','shopping']) for(const r of data[n]||[]) await put(n, r);
+    await loadAll();
+    toast('Backup importiert'); go(ROOT[tab]);
   }catch(err){ alert('Import fehlgeschlagen: '+err.message); }
 };
 
 /* ---------- Start ---------- */
+async function loadAll(){
+  [exercises, logs, foods, purchases, shopping] = await Promise.all(STORES.map(all));
+}
 (async () => {
   db = await openDB();
-  exercises = await all('exercises'); logs = await all('logs');
+  await loadAll();
   try{ navigator.storage?.persist?.(); }catch(_){}
+  try{ const t = localStorage.getItem('ll-tab'); if(t && ROOT[t]){ tab = t; view = ROOT[t]; } }catch(_){}
   render();
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');
 })();
